@@ -1,3 +1,5 @@
+import { CLOUD_API_WEB_HEADERS, DEFAULT_CLOUD_API_ORIGIN } from '~/utils/cloud-api'
+
 type DownloadPlatform = 'android' | 'mac' | 'windows' | 'linux'
 
 interface ReleaseDownloadMirror {
@@ -24,7 +26,7 @@ interface DownloadCandidate {
   priority: number
 }
 
-const DEFAULT_DOWNLOAD_SOURCE_CONFIG_URL = 'https://bothub-api.bookab.info/v1/release/download-mirrors'
+const DEFAULT_DOWNLOAD_SOURCE_CONFIG_URL = `${DEFAULT_CLOUD_API_ORIGIN}/v1/release/download-mirrors`
 const DEFAULT_PROBE_TIMEOUT_MS = 3000
 const CONFIG_TIMEOUT_MS = 3000
 const DEFAULT_PROBE_MAX_CONCURRENCY = 6
@@ -82,6 +84,7 @@ const renderMirrorTemplate = (template: string, originUrl: string): string => {
 
 const normalizeConfigUrl = (rawUrl?: string): string => {
   if (!rawUrl) return DEFAULT_DOWNLOAD_SOURCE_CONFIG_URL
+  if (rawUrl.startsWith('/v1/')) return rawUrl
   try {
     const url = new URL(rawUrl)
     return isSafePublicHttpsUrl(url) ? url.toString() : DEFAULT_DOWNLOAD_SOURCE_CONFIG_URL
@@ -97,7 +100,12 @@ const fetchMirrorConfig = (rawConfigUrl?: string): Promise<ReleaseDownloadMirror
 
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), CONFIG_TIMEOUT_MS)
-  const request = fetch(configUrl, { cache: 'no-store', signal: controller.signal })
+  const init: RequestInit = {
+    cache: 'no-store',
+    signal: controller.signal,
+    ...(configUrl.startsWith('/v1/') ? { headers: CLOUD_API_WEB_HEADERS } : {}),
+  }
+  const request = fetch(configUrl, init)
     .then(async response => {
       if (!response.ok) return null
       const data = await response.json()

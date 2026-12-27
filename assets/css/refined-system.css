@@ -669,9 +669,12 @@ header [data-slot="base"]:hover {
 }
 
 .signal-model-empty {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   min-height: 320px;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   color: var(--text-muted);
   font-family: var(--font-mono) !important;
   font-size: 11px;

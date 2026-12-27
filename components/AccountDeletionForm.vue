@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CLOUD_API_WEB_HEADERS } from '~/utils/cloud-api'
+import { buildCloudApiUrl, CLOUD_API_WEB_HEADERS } from '~/utils/cloud-api'
 
 const props = withDefaults(
   defineProps<{
@@ -11,10 +11,6 @@ const props = withDefaults(
 )
 
 const runtimeConfig = useRuntimeConfig()
-const apiBaseUrl = computed(() => {
-  const raw = String(runtimeConfig.public.cloudApiBaseUrl ?? '').trim()
-  return raw.replace(/\/+$/, '')
-})
 
 const email = ref('')
 const code = ref('')
@@ -103,11 +99,13 @@ function startCooldown(seconds: number) {
 }
 
 async function postJson(path: string, payload: Record<string, unknown>) {
-  if (!apiBaseUrl.value) {
-    throw new Error(copy.value.apiMissing)
-  }
+  const url = buildCloudApiUrl(path, {
+    publicBaseUrl: runtimeConfig.public.cloudApiBaseUrl,
+    serverOrigin: runtimeConfig.cloudApiOrigin,
+    isServer: import.meta.server,
+  })
 
-  const response = await fetch(`${apiBaseUrl.value}${path}`, {
+  const response = await fetch(url, {
     method: 'POST',
     headers: {
       ...CLOUD_API_WEB_HEADERS,

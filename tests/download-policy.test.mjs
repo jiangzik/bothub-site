@@ -76,8 +76,11 @@ test('no Android URL is invented when the release manifest has not loaded', () =
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText
+  const cloudApi = loadUtility('cloud-api')
   const context = {
     exports: {}, computed, ref, toValue, watch, URL,
+    require: id => id === '~/utils/cloud-api' ? cloudApi : require(id),
+    useRuntimeConfig: () => ({ public: { cloudApiBaseUrl: '' } }),
     useVersionManifest: () => ({ data: ref({}) }),
     useDocusI18n: () => ({ locale: ref('zh') }),
     getVersionEntryUrl: entry => entry?.url || '',

@@ -83,6 +83,10 @@ const withAppBaseUrl = (baseUrl: string, value?: string): string => {
 
 const appBaseUrl = normalizeBaseUrl(process.env.NUXT_APP_BASE_URL || '/')
 const enableRobotsTxt = appBaseUrl === '/'
+const cloudApiOrigin = (process.env.NUXT_PUBLIC_CLOUD_API_BASE_URL || 'https://bothub-api.bookab.info').trim().replace(/\/+$/, '') || 'https://bothub-api.bookab.info'
+const clientCloudApiBaseUrl = process.env.NUXT_PUBLIC_CLOUD_API_BASE_URL !== undefined
+  ? process.env.NUXT_PUBLIC_CLOUD_API_BASE_URL.trim().replace(/\/+$/, '')
+  : (appBaseUrl === '/' ? '' : cloudApiOrigin)
 const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || (
   appBaseUrl === '/'
     ? 'https://bothub.bookab.info'
@@ -229,6 +233,12 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    devProxy: {
+      '/v1': {
+        target: `${cloudApiOrigin}/v1`,
+        changeOrigin: true,
+      },
+    },
     prerender: {
       failOnError: true,
       autoSubfolderIndex: false,
@@ -237,8 +247,9 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    cloudApiOrigin,
     public: {
-      cloudApiBaseUrl: (process.env.NUXT_PUBLIC_CLOUD_API_BASE_URL || 'https://bothub-api.bookab.info').trim(),
+      cloudApiBaseUrl: clientCloudApiBaseUrl,
       // 登录、注册、充值、API Key 都在 BotHub Web 里只实现一份，官网只跳过去。
       webAppUrl: (process.env.NUXT_PUBLIC_WEB_APP_URL || 'https://bothub-app.bookab.info').trim(),
     },

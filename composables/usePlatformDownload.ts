@@ -1,4 +1,5 @@
 import type { VersionManifest } from '~/types/version'
+import { resolveCloudApiConfigUrl } from '~/utils/cloud-api'
 
 export type DownloadPlatform = 'android' | 'mac' | 'windows' | 'linux'
 
@@ -14,6 +15,7 @@ const DOWNLOAD_KEYS: Record<DownloadPlatform, keyof VersionManifest> = {
 export const usePlatformDownload = (platform: MaybeRefOrGetter<DownloadPlatform | null>) => {
   const { data } = useVersionManifest()
   const { locale } = useDocusI18n()
+  const runtimeConfig = useRuntimeConfig()
   const isZh = computed(() => locale.value !== 'en')
 
   const downloadHref = computed(() => {
@@ -62,7 +64,11 @@ export const usePlatformDownload = (platform: MaybeRefOrGetter<DownloadPlatform 
     }
     if (selectionRequest) return selectionRequest
 
-    selectionRequest = selectBestDownloadUrl(originUrl, target, data.value?.downloadSourceConfigUrl)
+    const configUrl = resolveCloudApiConfigUrl(data.value?.downloadSourceConfigUrl, {
+      publicBaseUrl: runtimeConfig.public.cloudApiBaseUrl,
+      isServer: typeof window === 'undefined',
+    })
+    selectionRequest = selectBestDownloadUrl(originUrl, target, configUrl)
       .then((url) => {
         selectedHref.value = url
         return url

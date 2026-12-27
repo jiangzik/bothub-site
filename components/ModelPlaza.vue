@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { CLOUD_API_WEB_HEADERS } from '~/utils/cloud-api'
+import { buildCloudApiUrl, CLOUD_API_WEB_HEADERS } from '~/utils/cloud-api'
 
-type ModelKind = 'chat' | 'embedding' | 'image_generation' | 'video_generation' | 'text_to_speech' | string
+type ModelKind = 'chat' | 'image_generation' | 'video_generation' | 'text_to_speech' | string
 type ModelFilter = 'all' | 'chat' | 'vision' | 'creative' | 'free'
 
 interface ModelPricing {
@@ -44,13 +44,13 @@ const copy = computed(() => isZh.value ? {
   columns: ['模型', '类型', '价格'],
   kinds: {
     chat: '对话',
-    embedding: '向量',
     image_generation: '图像',
     video_generation: '视频',
     text_to_speech: '语音',
   },
   count: (n: number) => `共 ${n} 个模型`,
   syncing: '正在加载模型列表',
+  loadFailed: '加载失败',
   free: '免费额度',
   metered: '按量计费',
   inputOutput: '每百万 tokens · 输入 / 输出',
@@ -73,13 +73,13 @@ const copy = computed(() => isZh.value ? {
   columns: ['Model', 'Type', 'Pricing'],
   kinds: {
     chat: 'Chat',
-    embedding: 'Embedding',
     image_generation: 'Image',
     video_generation: 'Video',
     text_to_speech: 'Voice',
   },
   count: (n: number) => `${n} models`,
   syncing: 'Loading models',
+  loadFailed: 'Load failed',
   free: 'Free quota',
   metered: 'Usage based',
   inputOutput: 'Per 1M tokens · input / output',
@@ -91,10 +91,14 @@ const copy = computed(() => isZh.value ? {
   more: 'Models and prices change over time. What you see in the app is current.',
 })
 
-const apiBaseUrl = String(runtimeConfig.public.cloudApiBaseUrl || 'https://bothub-api.bookab.info').replace(/\/+$/, '')
+const catalogUrl = buildCloudApiUrl('/v1/ai/models', {
+  publicBaseUrl: runtimeConfig.public.cloudApiBaseUrl,
+  serverOrigin: runtimeConfig.cloudApiOrigin,
+  isServer: import.meta.server,
+})
 const emptyCatalog = (): ModelCatalogResponse => ({ object: 'list', data: [] })
 const fetchCatalog = async (): Promise<ModelCatalogResponse> => {
-  const response = await $fetch<ModelCatalogResponse>(`${apiBaseUrl}/v1/ai/models`, {
+  const response = await $fetch<ModelCatalogResponse>(catalogUrl, {
     headers: CLOUD_API_WEB_HEADERS,
     query: { sort: 'marketplace' },
     timeout: 8_000,
@@ -132,6 +136,12 @@ const { data: catalog, error: catalogError, status: catalogStatus, refresh: refr
 onMounted(() => { void refreshCatalog() })
 
 const models = computed(() => catalog.value?.data || [])
+const liveStatusText = computed(() => {
+  if (models.value.length > 0) return copy.value.count(models.value.length)
+  if (catalogStatus.value === 'pending') return copy.value.syncing
+  if (catalogError.value) return copy.value.loadFailed
+  return copy.value.count(0)
+})
 
 const matchesFilter = (model: PublicModel, filter: ModelFilter): boolean => {
   if (filter === 'all') return true
@@ -213,7 +223,7 @@ const priceCopy = (model: PublicModel): { value: string, unit: string } => {
           </button>
         </div>
         <p class="signal-model-live" aria-live="polite">
-          {{ models.length > 0 ? copy.count(models.length) : copy.syncing }}
+          {{ liveStatusText }}
         </p>
       </div>
 
