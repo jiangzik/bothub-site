@@ -21,12 +21,12 @@ const copy = computed(() => isZh.value ? {
       body: '整理文件夹、从网页上抄数据、在终端里跑脚本。动手改东西之前，会先征求你同意。',
     },
     knowledge: {
-      title: '资料放进来，以后直接问',
-      body: '把 PDF、Word、表格、网页放进知识库，之后提问时它会自己去翻，不用每次重新上传。',
+      title: '项目文件夹里的资料，直接问',
+      body: '把项目绑定到本地文件夹，PDF、Word、表格、幻灯片和代码它都能直接检索和读取，不用反复上传。',
     },
     automation: {
       title: '定时自动跑，结果发到手机',
-      body: '比如每天早上 9 点整理行业新闻，每周五汇总周报，做完发到飞书、Telegram、QQ 或微信。',
+      body: '比如每天早上 9 点整理行业新闻，每周五汇总周报，做完发到微信、QQ、飞书或 Telegram。',
     },
   },
   toolIndex: [
@@ -34,9 +34,9 @@ const copy = computed(() => isZh.value ? {
     { title: '浏览器', meta: '打开网页、读内容、点按钮' },
     { title: '终端和 MCP', meta: '跑命令、接入更多工具' },
   ],
-  knowledgeFormats: ['PDF', 'Word', 'Excel', '图片', '网页'],
-  knowledgeLabel: '支持的资料',
-  knowledgeOutcome: '放一次，一直能用',
+  knowledgeFormats: ['PDF', 'Word', 'Excel', 'PPT', '代码'],
+  knowledgeLabel: '直接读取',
+  knowledgeOutcome: '不用反复上传',
   automation: [
     { meta: '每天 09:00', title: '按时开始', body: '按时间或事件自动启动' },
     { meta: '在你的电脑上', title: '自动做完', body: '调用模型和工具把事办完' },
@@ -57,7 +57,7 @@ const copy = computed(() => isZh.value ? {
   resourcesTitle: '使用帮助',
   resources: [
     { title: '常见问题', body: '安装、网络、模型和功能使用', to: '/faq/overview' },
-    { title: '开发者 API', body: '用 API Key 接入对话、生图、视频和向量模型', to: '/api/overview' },
+    { title: '开发者 API', body: '用 API Key 在自己的程序里调用对话、生图和视频模型', to: '/api/overview' },
     { title: 'macOS 安装指南', body: '首次安装和启动问题的处理方法', to: '/faq/macos-install' },
   ],
   community: '有问题或想法？来 QQ 群聊聊。',
@@ -77,12 +77,12 @@ const copy = computed(() => isZh.value ? {
       body: 'Tidy up a folder, copy data off a web page, run a script in the terminal. It asks before it changes anything.',
     },
     knowledge: {
-      title: 'Add your documents once, ask anytime',
-      body: 'Put PDFs, Word files, spreadsheets, and web pages in a knowledge base. BotHub looks things up there when you ask, so you never upload them again.',
+      title: 'Point it at a folder, ask right away',
+      body: 'Link a project to any local folder. BotHub searches and reads PDFs, Word docs, spreadsheets, slides, and code directly — no re-uploading.',
     },
     automation: {
       title: 'Runs on a schedule, reports to your phone',
-      body: 'Summarize industry news every morning at 9, or pull together a weekly report on Fridays. Results arrive in Feishu, Telegram, QQ, or WeChat.',
+      body: 'Summarize industry news every morning at 9, or pull together a weekly report on Fridays. Results arrive in WeChat, QQ, Feishu, or Telegram.',
     },
   },
   toolIndex: [
@@ -90,9 +90,9 @@ const copy = computed(() => isZh.value ? {
     { title: 'Browser', meta: 'Open pages, read, click' },
     { title: 'Terminal & MCP', meta: 'Run commands, plug in tools' },
   ],
-  knowledgeFormats: ['PDF', 'Word', 'Excel', 'Images', 'Web'],
-  knowledgeLabel: 'Supported sources',
-  knowledgeOutcome: 'Add once, use anytime',
+  knowledgeFormats: ['PDF', 'Word', 'Excel', 'Slides', 'Code'],
+  knowledgeLabel: 'Direct access',
+  knowledgeOutcome: 'No re-uploading',
   automation: [
     { meta: 'Every day 09:00', title: 'Starts on time', body: 'On a schedule or an event' },
     { meta: 'On your computer', title: 'Gets it done', body: 'Models and tools do the work' },
@@ -113,7 +113,7 @@ const copy = computed(() => isZh.value ? {
   resourcesTitle: 'Help',
   resources: [
     { title: 'FAQ', body: 'Installation, networking, models and features', to: '/faq/overview' },
-    { title: 'Developer API', body: 'Connect chat, image, video and embedding models', to: '/api/overview' },
+    { title: 'Developer API', body: 'Call chat, image and video models with an API key', to: '/api/overview' },
     { title: 'macOS Install Guide', body: 'Help with installation and first launch', to: '/faq/macos-install' },
   ],
   community: 'Questions or ideas? Come chat in our QQ group.',
