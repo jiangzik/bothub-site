@@ -67,6 +67,13 @@ const headerOpen = ref(false)
         >
           {{ locale === 'en' ? 'Service status' : '服务状态' }}
         </NuxtLink>
+        <a
+          :href="webAppUrl('/pay')"
+          class="mobile-menu-link"
+          @click="headerOpen = false"
+        >
+          {{ locale === 'en' ? 'Top up' : '充值' }}
+        </a>
         <div class="mobile-menu-preferences">
           <ClientOnly>
             <LanguageSelect v-if="isEnabled && locales.length > 1" />

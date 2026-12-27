@@ -8,7 +8,7 @@ const { status: downloadStatus, error: downloadError, refresh: retryDownloads } 
 
 const copy = computed(() => isZh.value ? {
   heroTitle: ['好用的 AI，', '都在这一个 App 里'],
-  heroSubtitle: 'GPT、DeepSeek、通义千问等模型，登录就能用。它还能读你的文件、开网页、跑命令；出门在外，用手机也能接着管。',
+  heroSubtitle: 'GPT、Claude、Gemini、DeepSeek 等模型，登录就能用。它还能读你的文件、开网页、跑命令；出门在外，用手机也能接着管。',
   alsoOn: '也支持',
   allPlatforms: '全部平台',
   guide: '查看常见问题',
@@ -40,14 +40,14 @@ const copy = computed(() => isZh.value ? {
   automation: [
     { meta: '每天 09:00', title: '按时开始', body: '按时间或事件自动启动' },
     { meta: '在你的电脑上', title: '自动做完', body: '调用模型和工具把事办完' },
-    { meta: '发到手机', title: '收到结果', body: '飞书、Telegram、QQ 或微信' },
+    { meta: '发到手机', title: '收到结果', body: '微信、QQ、飞书或 Telegram' },
   ],
   continuityTitle: '人不在电脑前，也能管上面的任务',
   continuityBody: '用 Android 手机连上家里或公司的电脑，电脑上的对话在手机上实时接着看；要你批准的操作，直接在手机上点允许。Claude Code、Codex 也能在手机终端里接着用。iOS 版正在做。',
   continuityChannels: [
     { label: 'desktop', title: '在电脑上干活', meta: 'macOS · Windows · Linux' },
     { label: 'phone', title: '在手机上接着看、直接批准', meta: 'Android · iOS 开发中' },
-    { label: 'im', title: '在聊天软件里派活、收结果', meta: '飞书 · Telegram · QQ · 微信' },
+    { label: 'im', title: '在聊天软件里派活、收结果', meta: '微信 · QQ · 飞书 · Telegram' },
   ],
   downloadTitle: '下载 BotHub',
   downloadBody: '免费。电脑版功能最全，手机版可以远程接着用。',
@@ -64,7 +64,7 @@ const copy = computed(() => isZh.value ? {
   join: '加入 QQ 群',
 } : {
   heroTitle: ['The AI you want,', 'all in one app'],
-  heroSubtitle: 'Use GPT, DeepSeek, Qwen and more right after you sign in. BotHub can also read your files, open web pages, and run commands. Away from your desk? Pick it up on your phone.',
+  heroSubtitle: 'Use GPT, Claude, Gemini, DeepSeek and more right after you sign in. BotHub can also read your files, open web pages, and run commands. Away from your desk? Pick it up on your phone.',
   alsoOn: 'Also on',
   allPlatforms: 'All platforms',
   guide: 'Read the FAQ',
@@ -96,14 +96,14 @@ const copy = computed(() => isZh.value ? {
   automation: [
     { meta: 'Every day 09:00', title: 'Starts on time', body: 'On a schedule or an event' },
     { meta: 'On your computer', title: 'Gets it done', body: 'Models and tools do the work' },
-    { meta: 'To your phone', title: 'Result delivered', body: 'Feishu, Telegram, QQ, or WeChat' },
+    { meta: 'To your phone', title: 'Result delivered', body: 'WeChat, QQ, Feishu, or Telegram' },
   ],
   continuityTitle: 'Away from your desk? Your tasks keep going.',
   continuityBody: 'Connect your Android phone to your computer at home or at work. Follow its conversations live and approve actions from your phone when it asks. Claude Code and Codex keep going in the phone terminal too. iOS is in development.',
   continuityChannels: [
     { label: 'desktop', title: 'Does the work on your computer', meta: 'macOS · Windows · Linux' },
     { label: 'phone', title: 'Follow along and approve from your phone', meta: 'Android · iOS in development' },
-    { label: 'im', title: 'Send tasks and get results in chat', meta: 'Feishu · Telegram · QQ · WeChat' },
+    { label: 'im', title: 'Send tasks and get results in chat', meta: 'WeChat · QQ · Feishu · Telegram' },
   ],
   downloadTitle: 'Download BotHub',
   downloadBody: 'Free. The desktop app does everything; the phone app lets you pick up where you left off.',
@@ -150,7 +150,7 @@ const copy = computed(() => isZh.value ? {
       <div class="signal-download-groups" :data-mobile-first="detectedPlatform === 'android' || undefined">
         <div class="signal-download-group">
           <p>{{ copy.desktopGroup }}</p>
-          <div class="signal-download-grid"><DownloadMacButton label="Apple Silicon / Intel" /><DownloadWindowsButton label="Windows 10+" /><DownloadLinuxButton label="AppImage" /></div>
+          <div class="signal-download-grid"><DownloadMacButton label="Apple Silicon (arm64)" /><DownloadWindowsButton label="Windows 10+" /><DownloadLinuxButton label="AppImage" /></div>
         </div>
         <div class="signal-download-group">
           <p>{{ copy.mobileGroup }}</p>

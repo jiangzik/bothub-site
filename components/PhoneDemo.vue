@@ -184,7 +184,7 @@ watch(locale, () => {
         <div class="ph-tools">
           <span class="ph-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span>
           <span class="ph-spacer" />
-          <span class="ph-model">gpt-5.5</span>
+          <span class="ph-model">gpt-6.3-astra</span>
           <span class="ph-send" :data-busy="busy || undefined">
             <svg v-if="busy" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
             <svg v-else viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>

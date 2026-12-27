@@ -162,14 +162,14 @@ jobs:
           if [ -n "${DEPLOY_KNOWN_HOSTS:-}" ]; then
             printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
-            ssh-keyscan -p "$PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+            ssh-keyscan -4 -p "$PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
           fi
           chmod 644 ~/.ssh/known_hosts
       - name: Verify Nginx routing configuration
         if: ${{ steps.check-cn-deploy.outputs.enabled == 'true' }}
         run: |
           set -euo pipefail
-          if ! ssh -i ~/.ssh/id_ed25519 -p "${DEPLOY_PORT:-22}" -o StrictHostKeyChecking=yes \
+          if ! ssh -4 -i ~/.ssh/id_ed25519 -p "${DEPLOY_PORT:-22}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
             'cmp -s - /etc/nginx/snippets/bothub-site-routes.conf' \
             < deployment/nginx/site-routes.conf; then
@@ -184,7 +184,7 @@ jobs:
           PORT="${DEPLOY_PORT:-22}"
           TARGET_PATH="${DEPLOY_PATH:-/data/bothub/website}"
           TARGET="$DEPLOY_USER@$DEPLOY_HOST"
-          SSH_ARGS="-i ~/.ssh/id_ed25519 -p $PORT -o StrictHostKeyChecking=yes"
+          SSH_ARGS="-4 -i ~/.ssh/id_ed25519 -p $PORT -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes"
 
           ssh $SSH_ARGS "$TARGET" "mkdir -p '$TARGET_PATH'"
           # version.json 的权威源在 bothub 大仓的 release workflow，这里排除避免覆盖。

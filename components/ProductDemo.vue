@@ -314,7 +314,7 @@ watch(locale, () => {
                 <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="7" :style="{ strokeDashoffset: state.done ? 29 : 33 }" /></svg>
               </span>
               <span class="pd-chip pd-hide-narrow"><UIcon name="i-lucide-brain" />{{ copy.effort }}</span>
-              <span class="pd-chip">gpt-5.5<UIcon name="i-lucide-chevron-down" class="pd-chev" /></span>
+              <span class="pd-chip">gpt-6.3-astra<UIcon name="i-lucide-chevron-down" class="pd-chev" /></span>
               <span class="pd-send" :data-running="running || undefined" :data-disabled="(!running && state.typed === 0) || undefined">
                 <svg v-if="running" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
                 <svg v-else viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7" /></svg>
