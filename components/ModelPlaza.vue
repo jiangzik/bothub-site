@@ -199,7 +199,7 @@ const priceCopy = (model: PublicModel): { value: string, unit: string } => {
 </script>
 
 <template>
-  <main class="signal-section signal-model-plaza" aria-labelledby="model-plaza-title">
+  <main class="site-page signal-model-plaza" aria-labelledby="model-plaza-title">
     <header class="signal-section-head signal-model-plaza-head">
       <div>
         <h1 id="model-plaza-title">{{ copy.index }}</h1>
@@ -259,7 +259,7 @@ const priceCopy = (model: PublicModel): { value: string, unit: string } => {
 </template>
 
 <style scoped>
-.signal-model-plaza { padding: 56px 0 96px; border-bottom: 0; }
+.signal-model-plaza { border-bottom: 0; }
 .signal-model-plaza-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 32px; }
 .signal-model-plaza-head > p { max-width: 680px; margin: 0; font-size: 14px; line-height: 1.8; }
 h1 { margin: 0; color: var(--ink); font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }

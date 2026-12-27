@@ -17,7 +17,7 @@ function bucketTitle(bucket: ServiceBucket | null, index: number): string {
 useSeoMeta({ title: () => zh.value ? '模型服务状态' : 'Model service status' })
 </script>
 <template>
-  <main class="status-page">
+  <main class="site-page status-page">
     <header>
       <div><h1>{{ zh ? '模型服务状态' : 'Model service status' }}</h1>
         <p>{{ zh ? '最近 24 小时的实际请求表现，每分钟自动刷新。' : 'Actual request performance over the last 24 hours. Refreshes every minute.' }}</p>
@@ -56,12 +56,12 @@ useSeoMeta({ title: () => zh.value ? '模型服务状态' : 'Model service statu
   </main>
 </template>
 <style scoped>
-.status-page { max-width: 1000px; padding: 56px 20px 96px; margin: auto; color: var(--text-primary); }
+.status-page { color: var(--text-primary); }
 header, .status-summary, .status-tools, .status-model-head, .status-axis { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-h1 { font-size: 32px; font-weight: 700; margin: 0; }
+h1 { margin: 0; color: var(--ink); font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 header p, .status-note, small { color: var(--text-secondary); }
-header p { margin-top: 10px; }
-.status-summary { padding: 24px; margin: 28px 0; border: 1px solid var(--border); border-radius: 12px; }
+header p { margin: 12px 0 0; font-size: 14px; line-height: 1.8; }
+.status-summary { padding: 24px; margin: 32px 0 28px; border: 1px solid var(--border); border-radius: 12px; }
 .status-summary small { margin-left: auto; }
 .status-legend { display: flex; flex-wrap: wrap; gap: 16px; }
 .status-note { font-size: 13px; line-height: 1.8; margin: 20px 0; }

@@ -7,7 +7,7 @@ useSeoMeta({ title: () => zh.value ? '充值' : 'Top up', robots: 'noindex' })
 </script>
 
 <template>
-  <main class="web-app-redirect">
+  <main class="site-page web-app-redirect">
     <p>{{ zh ? '正在前往 BotHub 网页版充值…' : 'Opening BotHub Web to top up…' }}</p>
     <a :href="target">{{ zh ? '没有自动跳转？点这里' : 'Not redirected? Click here' }}</a>
   </main>

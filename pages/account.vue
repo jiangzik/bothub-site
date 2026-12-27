@@ -7,7 +7,7 @@ useSeoMeta({ title: 'API Keys', robots: 'noindex' })
 </script>
 
 <template>
-  <main class="web-app-redirect">
+  <main class="site-page web-app-redirect">
     <p>{{ zh ? '正在前往 BotHub 网页版管理 API Keys…' : 'Opening BotHub Web to manage API keys…' }}</p>
     <a :href="target">{{ zh ? '没有自动跳转？点这里' : 'Not redirected? Click here' }}</a>
   </main>

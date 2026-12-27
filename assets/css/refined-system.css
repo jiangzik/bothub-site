@@ -2,6 +2,10 @@
 
 :root {
   --ui-header-height: 64px;
+  --site-container-max: var(--ui-container, 80rem);
+  --site-gutter: 16px;
+  --site-page-pad-top: 40px;
+  --site-page-pad-bottom: 80px;
   --ui-primary: #111111;
   --ui-color-primary-400: #3a3a3a;
   --ui-color-primary-500: #111111;
@@ -193,15 +197,19 @@ header [data-slot="base"]:hover {
   display: grid;
   align-items: center;
   overflow: hidden;
-  padding: clamp(56px, 7vw, 104px) max(24px, calc((100vw - 1280px) / 2)) clamp(72px, 8vw, 120px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-container-max);
+  margin-inline: auto;
+  padding: clamp(56px, 7vw, 104px) var(--site-gutter) clamp(72px, 8vw, 120px);
   background: var(--bg-page);
 }
 
 .signal-hero::after {
   position: absolute;
-  right: max(24px, calc((100vw - 1280px) / 2));
+  right: var(--site-gutter);
   bottom: 0;
-  left: max(24px, calc((100vw - 1280px) / 2));
+  left: var(--site-gutter);
   height: 1px;
   background: var(--border);
   content: "";
@@ -215,7 +223,6 @@ header [data-slot="base"]:hover {
   gap: clamp(40px, 5vw, 80px);
   align-items: center;
   width: 100%;
-  max-width: 1280px;
   margin: 0 auto;
 }
 
@@ -449,10 +456,20 @@ header [data-slot="base"]:hover {
   letter-spacing: 0.1em;
 }
 
+.site-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-container-max);
+  margin-inline: auto;
+  padding: var(--site-page-pad-top) var(--site-gutter) var(--site-page-pad-bottom);
+}
+
 .signal-section {
-  width: min(1280px, calc(100% - 48px));
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-container-max);
   margin: 0 auto;
-  padding: clamp(100px, 10vw, 152px) 0;
+  padding: clamp(100px, 10vw, 152px) var(--site-gutter);
 }
 
 .signal-section-head {
@@ -933,7 +950,11 @@ header [data-slot="base"]:hover {
 }
 
 .signal-download {
-  padding: clamp(100px, 11vw, 164px) max(24px, calc((100vw - 1280px) / 2));
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-container-max);
+  margin-inline: auto;
+  padding: clamp(100px, 11vw, 164px) var(--site-gutter);
   background: var(--bg-page);
   color: var(--text-primary);
 }
@@ -1257,9 +1278,22 @@ footer,
 
 }
 
+@media (min-width: 640px) {
+  :root {
+    --site-gutter: 24px;
+    --site-page-pad-top: 56px;
+    --site-page-pad-bottom: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --site-gutter: 32px;
+  }
+}
+
 @media (max-width: 700px) {
   .signal-section {
-    width: calc(100% - 32px);
     padding-block: 88px;
   }
 
@@ -1405,7 +1439,7 @@ footer,
   }
 
   .signal-continuity-stage {
-    margin-inline: -16px;
+    margin-inline: calc(var(--site-gutter) * -1);
     border-radius: 0;
   }
 
