@@ -1,25 +1,13 @@
 <script setup lang="ts">
 import { buildCloudApiUrl, CLOUD_API_WEB_HEADERS } from '~/utils/cloud-api'
+import {
+  buildModelPriceDisplay,
+  buildModelPromoBadge,
+  type ModelKind,
+  type PublicModel,
+} from '~/utils/model-pricing'
 
-type ModelKind = 'chat' | 'image_generation' | 'video_generation' | 'text_to_speech' | string
-type ModelFilter = 'all' | 'chat' | 'vision' | 'creative' | 'free'
-
-interface ModelPricing {
-  input_yuan_per_million?: number | null
-  output_yuan_per_million?: number | null
-  unit_yuan?: number | null
-}
-
-interface PublicModel {
-  id: string
-  display_name: string
-  kind: ModelKind
-  input_modalities?: string[]
-  capabilities?: { vision?: boolean }
-  billing?: string
-  summary?: string | null
-  pricing?: ModelPricing | null
-}
+type ModelFilter = 'all' | 'chat' | 'image_generation' | 'video_generation' | 'text_to_speech'
 
 interface ModelCatalogResponse {
   object: string
@@ -30,6 +18,7 @@ const { locale, localePath } = useDocusI18n()
 const runtimeConfig = useRuntimeConfig()
 const isZh = computed(() => locale.value !== 'en')
 const activeFilter = ref<ModelFilter>('all')
+const nowMs = ref(Date.now())
 
 const copy = computed(() => isZh.value ? {
   index: '模型广场',
@@ -37,15 +26,15 @@ const copy = computed(() => isZh.value ? {
   filters: {
     all: '全部',
     chat: '对话',
-    vision: '视觉',
-    creative: '生成',
-    free: '免费额度',
+    image_generation: '生图',
+    video_generation: '生视频',
+    text_to_speech: '语音',
   },
   columns: ['模型', '类型', '价格'],
   kinds: {
     chat: '对话',
-    image_generation: '图像',
-    video_generation: '视频',
+    image_generation: '生图',
+    video_generation: '生视频',
     text_to_speech: '语音',
   },
   count: (n: number) => `共 ${n} 个模型`,
@@ -59,6 +48,10 @@ const copy = computed(() => isZh.value ? {
   perAudio: '按文本用量',
   perTextBytes: '每百万文本字节',
   included: '登录即可用',
+  promoDefaultBadge: '限时特惠',
+  promoFreeBadge: '限时免费',
+  regularPrefix: (price: string) => `原价 ${price}`,
+  promoDeadlineShort: (time: string) => `活动截至 ${time} · 到期恢复原价`,
   more: '模型和价格会更新，以实际使用时为准。',
 } : {
   index: 'Model Plaza',
@@ -66,9 +59,9 @@ const copy = computed(() => isZh.value ? {
   filters: {
     all: 'All',
     chat: 'Chat',
-    vision: 'Vision',
-    creative: 'Generate',
-    free: 'Free quota',
+    image_generation: 'Image',
+    video_generation: 'Video',
+    text_to_speech: 'Voice',
   },
   columns: ['Model', 'Type', 'Pricing'],
   kinds: {
@@ -88,6 +81,10 @@ const copy = computed(() => isZh.value ? {
   perAudio: 'By text usage',
   perTextBytes: 'Per 1M text bytes',
   included: 'Available after sign-in',
+  promoDefaultBadge: 'Limited offer',
+  promoFreeBadge: 'Limited-time free',
+  regularPrefix: (price: string) => `Regular ${price}`,
+  promoDeadlineShort: (time: string) => `Ends ${time} · Reverts to regular price`,
   more: 'Models and prices change over time. What you see in the app is current.',
 })
 
@@ -122,6 +119,21 @@ const fetchCatalog = async (): Promise<ModelCatalogResponse> => {
             input_yuan_per_million: model.pricing.input_yuan_per_million,
             output_yuan_per_million: model.pricing.output_yuan_per_million,
             unit_yuan: model.pricing.unit_yuan,
+            promotion: model.pricing.promotion
+              ? {
+                  schedule_id: model.pricing.promotion.schedule_id,
+                  badge_label: model.pricing.promotion.badge_label,
+                  starts_at: model.pricing.promotion.starts_at,
+                  ends_at: model.pricing.promotion.ends_at,
+                  regular: model.pricing.promotion.regular
+                    ? {
+                        input_yuan_per_million: model.pricing.promotion.regular.input_yuan_per_million,
+                        output_yuan_per_million: model.pricing.promotion.regular.output_yuan_per_million,
+                        unit_yuan: model.pricing.promotion.regular.unit_yuan,
+                      }
+                    : null,
+                }
+              : null,
           }
         : null,
     })),
@@ -133,7 +145,15 @@ const { data: catalog, error: catalogError, status: catalogStatus, refresh: refr
   fetchCatalog,
   { default: emptyCatalog },
 )
-onMounted(() => { void refreshCatalog() })
+let clockTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  nowMs.value = Date.now()
+  void refreshCatalog()
+  clockTimer = setInterval(() => {
+    nowMs.value = Date.now()
+  }, 60_000)
+})
+onBeforeUnmount(() => clearInterval(clockTimer))
 
 const models = computed(() => catalog.value?.data || [])
 const liveStatusText = computed(() => {
@@ -145,57 +165,23 @@ const liveStatusText = computed(() => {
 
 const matchesFilter = (model: PublicModel, filter: ModelFilter): boolean => {
   if (filter === 'all') return true
-  if (filter === 'chat') return model.kind === 'chat'
-  if (filter === 'vision') return model.capabilities?.vision === true || model.input_modalities?.includes('image') === true
-  if (filter === 'creative') return ['image_generation', 'video_generation', 'text_to_speech'].includes(model.kind)
-  return model.billing === 'free'
+  return model.kind === filter
 }
 
-const filterItems = computed(() => (Object.keys(copy.value.filters) as ModelFilter[]).map(value => ({
-  value,
-  label: copy.value.filters[value],
-  count: models.value.filter(model => matchesFilter(model, value)).length,
-})))
+const ALL_FILTERS: readonly ModelFilter[] = ['all', 'chat', 'image_generation', 'video_generation', 'text_to_speech']
+const filterItems = computed(() => ALL_FILTERS
+  .map(value => ({
+    value,
+    label: copy.value.filters[value],
+    count: models.value.filter(model => matchesFilter(model, value)).length,
+  }))
+  .filter(item => item.value !== 'text_to_speech' || item.count > 0))
 
 const visibleModels = computed(() => models.value.filter(model => matchesFilter(model, activeFilter.value)))
 
 const kindLabel = (kind: ModelKind): string => copy.value.kinds[kind as keyof typeof copy.value.kinds] || kind.replaceAll('_', ' ')
-
-const formatAmount = (value: number): string => new Intl.NumberFormat(isZh.value ? 'zh-CN' : 'en-US', {
-  minimumFractionDigits: value < 1 ? 2 : 0,
-  maximumFractionDigits: 2,
-}).format(value)
-
-const priceCopy = (model: PublicModel): { value: string, unit: string } => {
-  if (model.billing === 'free') {
-    return { value: copy.value.free, unit: copy.value.included }
-  }
-
-  const unitPrice = model.pricing?.unit_yuan
-  if (unitPrice && unitPrice > 0) {
-    const unit = model.kind === 'video_generation'
-      ? copy.value.perSecond
-      : model.kind === 'image_generation'
-        ? copy.value.perImage
-        : copy.value.perAudio
-    return { value: `¥${formatAmount(unitPrice)}`, unit }
-  }
-
-  const inputPrice = model.pricing?.input_yuan_per_million
-  const outputPrice = model.pricing?.output_yuan_per_million
-  if (inputPrice != null || outputPrice != null) {
-    if (model.kind === 'text_to_speech' && inputPrice != null && outputPrice == null) {
-      return { value: `¥${formatAmount(inputPrice)}`, unit: copy.value.perTextBytes }
-    }
-
-    return {
-      value: `¥${formatAmount(inputPrice || 0)} / ¥${formatAmount(outputPrice || 0)}`,
-      unit: copy.value.inputOutput,
-    }
-  }
-
-  return { value: copy.value.metered, unit: model.kind === 'text_to_speech' ? copy.value.perAudio : '' }
-}
+const promoBadge = (model: PublicModel) => buildModelPromoBadge(model, copy.value, nowMs.value)
+const priceInfo = (model: PublicModel) => buildModelPriceDisplay(model, copy.value, isZh.value, nowMs.value)
 </script>
 
 <template>
@@ -234,13 +220,38 @@ const priceCopy = (model: PublicModel): { value: string, unit: string } => {
       <div class="signal-model-list">
         <article v-for="model in visibleModels" :key="model.id" class="signal-model-row">
           <div class="signal-model-identity">
-            <strong :title="model.display_name || model.id">{{ model.display_name || model.id }}</strong>
+            <div class="signal-model-identity-head">
+              <strong :title="model.display_name || model.id">{{ model.display_name || model.id }}</strong>
+              <span
+                v-if="promoBadge(model)"
+                class="signal-model-promo-chip"
+                :class="promoBadge(model)?.free ? 'signal-model-promo-chip--free' : 'signal-model-promo-chip--promo'"
+              >
+                {{ promoBadge(model)?.label }}
+              </span>
+            </div>
             <small v-if="model.summary">{{ model.summary }}</small>
           </div>
           <span class="signal-model-kind">{{ kindLabel(model.kind) }}</span>
           <div class="signal-model-price">
-            <strong>{{ priceCopy(model).value }}</strong>
-            <small>{{ priceCopy(model).unit }}</small>
+            <div class="signal-model-price-line">
+              <strong
+                :class="priceInfo(model).promo
+                  ? (priceInfo(model).limitedFree ? 'signal-model-price-now--free' : 'signal-model-price-now--promo')
+                  : ''"
+              >
+                {{ priceInfo(model).value }}
+              </strong>
+              <del v-if="priceInfo(model).regularValue" class="signal-model-price-regular">
+                {{ copy.regularPrefix(priceInfo(model).regularValue) }}
+              </del>
+            </div>
+            <small v-if="priceInfo(model).unit">{{ priceInfo(model).unit }}</small>
+            <ClientOnly>
+              <small v-if="priceInfo(model).deadline" class="signal-model-promo-deadline">
+                {{ priceInfo(model).deadline }}
+              </small>
+            </ClientOnly>
           </div>
         </article>
         <div v-if="catalogError" class="signal-model-empty" role="alert">

@@ -5,20 +5,21 @@ import vm from 'node:vm'
 import ts from 'typescript'
 import { createRequire } from 'node:module'
 import { parse, compileScript } from '@vue/compiler-sfc'
-import { createSSRApp, h, ref, computed, onMounted } from 'vue'
+import { createSSRApp, h, ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 
-function loadCloudApi() {
-  const source = readFileSync(new URL('../utils/cloud-api.ts', import.meta.url), 'utf8')
+function loadUtility(file) {
+  const source = readFileSync(new URL(`../utils/${file}.ts`, import.meta.url), 'utf8')
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText
-  const context = { exports: {}, URL }
+  const context = { exports: {}, URL, Intl, Date }
   vm.runInNewContext(compiled, context)
   return context.exports
 }
 
-const cloudApi = loadCloudApi()
+const cloudApi = loadUtility('cloud-api')
+const modelPricing = loadUtility('model-pricing')
 
 test('browser uses same-origin /v1 paths when cloudApiBaseUrl is empty', () => {
   assert.equal(
@@ -89,8 +90,16 @@ test('ModelPlaza does not show loading copy in the toolbar when loading fails', 
     ref,
     computed,
     onMounted,
+    onBeforeUnmount,
+    setInterval,
+    clearInterval,
+    Date,
     Intl,
-    require: id => id === '~/utils/cloud-api' ? cloudApi : require(id),
+    require: (id) => {
+      if (id === '~/utils/cloud-api') return cloudApi
+      if (id === '~/utils/model-pricing') return modelPricing
+      return require(id)
+    },
     useDocusI18n: () => ({ locale: ref('zh'), localePath: path => `/zh${path === '/' ? '' : path}` }),
     useRuntimeConfig: () => ({ cloudApiOrigin: 'https://bothub-api.bookab.info', public: { cloudApiBaseUrl: '' } }),
     useAsyncData: () => Promise.resolve({
@@ -104,9 +113,14 @@ test('ModelPlaza does not show loading copy in the toolbar when loading fails', 
   const app = createSSRApp({ render: () => h(context.exports.default) })
   app.component('UButton', { template: '<button><slot /></button>' })
   app.component('NuxtLink', { template: '<a><slot /></a>' })
+  app.component('ClientOnly', { template: '<slot />' })
   const html = await renderToString(app)
 
   assert.match(html, /模型列表加载失败。/)
   assert.match(html, /加载失败/)
   assert.doesNotMatch(html, /正在加载模型列表/)
+  assert.doesNotMatch(html, /免费额度/)
+  assert.doesNotMatch(html, /视觉/)
+  assert.match(html, /生图/)
+  assert.match(html, /生视频/)
 })

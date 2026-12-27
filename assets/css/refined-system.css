@@ -587,7 +587,7 @@ header [data-slot="base"]:hover {
 .signal-model-table-head,
 .signal-model-row {
   display: grid;
-  grid-template-columns: minmax(0, 2.4fr) minmax(72px, 0.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(72px, 0.45fr) minmax(0, 1.35fr);
   gap: 24px;
   align-items: center;
 }
@@ -630,6 +630,46 @@ header [data-slot="base"]:hover {
   min-width: 0;
 }
 
+.signal-model-identity-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.signal-model-promo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.signal-model-promo-chip--promo {
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+  color: #b45309;
+}
+
+.signal-model-promo-chip--free {
+  background: color-mix(in srgb, #10b981 14%, transparent);
+  color: #047857;
+}
+
+.dark .signal-model-promo-chip--promo {
+  background: color-mix(in srgb, #f59e0b 20%, transparent);
+  color: #fbbf24;
+}
+
+.dark .signal-model-promo-chip--free {
+  background: color-mix(in srgb, #10b981 18%, transparent);
+  color: #34d399;
+}
+
 .signal-model-kind,
 .signal-model-price small,
 .signal-model-identity strong {
@@ -666,12 +706,42 @@ header [data-slot="base"]:hover {
   min-width: 0;
 }
 
+.signal-model-price-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
 .signal-model-price strong {
-  display: block;
+  display: inline-block;
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.signal-model-price strong.signal-model-price-now--promo {
+  color: #b45309;
+}
+
+.signal-model-price strong.signal-model-price-now--free {
+  color: #047857;
+}
+
+.dark .signal-model-price strong.signal-model-price-now--promo {
+  color: #fbbf24;
+}
+
+.dark .signal-model-price strong.signal-model-price-now--free {
+  color: #34d399;
+}
+
+.signal-model-price-regular {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
 }
 
 .signal-model-price small {
@@ -683,6 +753,11 @@ header [data-slot="base"]:hover {
   line-height: 1.5;
   font-weight: 400;
   white-space: normal;
+}
+
+.signal-model-price small.signal-model-promo-deadline {
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 .signal-model-empty {
@@ -1347,6 +1422,10 @@ footer,
 
   .signal-model-price {
     text-align: right;
+  }
+
+  .signal-model-price-line {
+    justify-content: flex-end;
   }
 
   .signal-model-identity {
