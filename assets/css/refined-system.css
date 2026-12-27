@@ -196,7 +196,7 @@ header [data-slot="base"]:hover {
   position: relative;
   display: grid;
   align-items: center;
-  overflow: hidden;
+  overflow: visible;
   box-sizing: border-box;
   width: 100%;
   max-width: var(--site-container-max);
